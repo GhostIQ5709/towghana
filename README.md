@@ -1,6 +1,6 @@
 # Cloudflare Workers Full-Stack Chat App Template
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/GhostIQ5709/towghana)
 
 A production-ready, full-stack chat application template built with Cloudflare Workers, React, TypeScript, and shadcn/ui. Features Durable Objects for scalable, stateful entities (Users & Chat Boards), indexed listing, real-time messaging, and a modern UI with dark mode support.
 
@@ -106,7 +106,7 @@ bun deploy
 
 Or use the [Cloudflare Dashboard](https://dash.cloudflare.com/).
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/GhostIQ5709/towghana)
 
 **Post-Deploy**:
 - Bind custom domain via Wrangler or Dashboard.
