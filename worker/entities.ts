@@ -1,41 +1,35 @@
-/**
- * Minimal real-world demo: One Durable Object instance per entity (User, ChatBoard), with Indexes for listing.
- */
 import { IndexedEntity } from "./core-utils";
-import type { User, Chat, ChatMessage } from "@shared/types";
-import { MOCK_CHAT_MESSAGES, MOCK_CHATS, MOCK_USERS } from "@shared/mock-data";
-
-// USER ENTITY: one DO instance per user
+import type { TowRequest, TowStatus, Driver, User } from "@shared/types";
+import { MOCK_USERS } from "@shared/mock-data";
 export class UserEntity extends IndexedEntity<User> {
   static readonly entityName = "user";
   static readonly indexName = "users";
   static readonly initialState: User = { id: "", name: "" };
   static seedData = MOCK_USERS;
 }
-
-// CHAT BOARD ENTITY: one DO instance per chat board, stores its own messages
-export type ChatBoardState = Chat & { messages: ChatMessage[] };
-
-const SEED_CHAT_BOARDS: ChatBoardState[] = MOCK_CHATS.map(c => ({
-  ...c,
-  messages: MOCK_CHAT_MESSAGES.filter(m => m.chatId === c.id),
-}));
-
-export class ChatBoardEntity extends IndexedEntity<ChatBoardState> {
-  static readonly entityName = "chat";
-  static readonly indexName = "chats";
-  static readonly initialState: ChatBoardState = { id: "", title: "", messages: [] };
-  static seedData = SEED_CHAT_BOARDS;
-
-  async listMessages(): Promise<ChatMessage[]> {
-    const { messages } = await this.getState();
-    return messages;
+export class TowRequestEntity extends IndexedEntity<TowRequest> {
+  static readonly entityName = "tow-request";
+  static readonly indexName = "tow-requests";
+  static readonly initialState: TowRequest = {
+    id: "",
+    customerId: "",
+    customerName: "Guest",
+    pickup: { lat: 0, lng: 0, address: "" },
+    dropoff: { lat: 0, lng: 0, address: "" },
+    vehicleType: "small",
+    price: 0,
+    status: "searching",
+    createdAt: 0
+  };
+  async accept(driver: Driver): Promise<TowRequest> {
+    return this.mutate(s => ({
+      ...s,
+      status: "accepted",
+      driverId: driver.id,
+      driver: driver
+    }));
   }
-
-  async sendMessage(userId: string, text: string): Promise<ChatMessage> {
-    const msg: ChatMessage = { id: crypto.randomUUID(), chatId: this.id, userId, text, ts: Date.now() };
-    await this.mutate(s => ({ ...s, messages: [...s.messages, msg] }));
-    return msg;
+  async updateStatus(status: TowStatus): Promise<TowRequest> {
+    return this.mutate(s => ({ ...s, status }));
   }
 }
-

@@ -7,27 +7,15 @@ import { Car, Truck, Construction, Navigation, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 export const BookingPanel: React.FC = () => {
-  const rideState = useTowStore((s) => s.rideState);
-  const setRideState = useTowStore((s) => s.setRideState);
   const pickup = useTowStore((s) => s.pickup);
   const dropoff = useTowStore((s) => s.dropoff);
   const setDropoff = useTowStore((s) => s.setDropoff);
   const selectedVehicle = useTowStore((s) => s.selectedVehicle);
   const setSelectedVehicle = useTowStore((s) => s.setSelectedVehicle);
-  const handleConfirm = () => {
+  const createRequest = useTowStore((s) => s.createRequest);
+  const handleConfirm = async () => {
     if (!dropoff) return;
-    setRideState('searching');
-    // Mock driver acceptance after 3 seconds
-    setTimeout(() => {
-      useTowStore.getState().setDriver({
-        name: "Kojo Mensah",
-        rating: 4.8,
-        car: "Mercedes-Benz Atego",
-        plate: "GW 4821-22",
-        location: [5.612, -0.190]
-      });
-      useTowStore.getState().setRideState('accepted');
-    }, 4000);
+    await createRequest();
   };
   const getIcon = (iconName: string) => {
     switch (iconName) {
@@ -50,18 +38,18 @@ export const BookingPanel: React.FC = () => {
             <MapPin className="text-tow h-5 w-5" />
             <div className="flex-1">
               <p className="text-xs text-muted-foreground font-medium uppercase">Pickup</p>
-              <p className="text-sm font-semibold truncate">{pickup?.address || 'Locating...'}</p>
+              <p className="text-sm font-semibold truncate text-foreground">{pickup?.address || 'Locating...'}</p>
             </div>
           </div>
           <div className="flex items-center gap-3 p-3 rounded-xl border border-input">
-            <Navigation className="text-asphalt dark:text-white h-5 w-5" />
+            <Navigation className="text-foreground h-5 w-5" />
             <div className="flex-1">
               <p className="text-xs text-muted-foreground font-medium uppercase">Where to tow?</p>
               <Input
                 placeholder="Enter destination"
-                className="border-none bg-transparent p-0 h-auto focus-visible:ring-0 text-sm font-semibold"
+                className="border-none bg-transparent p-0 h-auto focus-visible:ring-0 text-sm font-semibold text-foreground"
                 value={dropoff?.address || ''}
-                onChange={(e) => setDropoff({ lat: 5.60, lng: -0.19, address: e.target.value })}
+                onChange={(e) => setDropoff({ lat: 5.61, lng: -0.19, address: e.target.value })}
               />
             </div>
           </div>
@@ -79,14 +67,14 @@ export const BookingPanel: React.FC = () => {
               )}
             >
               {getIcon(v.icon)}
-              <span className="text-xs font-bold">{v.name}</span>
+              <span className="text-xs font-bold text-foreground">{v.name}</span>
             </button>
           ))}
         </div>
         <div className="flex items-center justify-between py-2 border-t">
           <div>
             <p className="text-xs text-muted-foreground font-medium">Estimated Cost</p>
-            <p className="text-2xl font-black">₵ {selectedVehicle?.price || 0}.00</p>
+            <p className="text-2xl font-black text-foreground">₵ {selectedVehicle?.price || 0}.00</p>
           </div>
           <Button
             size="lg"
