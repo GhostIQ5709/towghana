@@ -1,138 +1,60 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React from 'react';
+import { MapArea } from '@/components/MapArea';
+import { BookingPanel } from '@/components/booking/BookingPanel';
+import { SearchingState } from '@/components/booking/SearchingState';
+import { ActiveRidePanel } from '@/components/booking/ActiveRidePanel';
+import { useTowStore } from '@/store/towStore';
+import { AnimatePresence } from 'framer-motion';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { User, Bell, Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
-    }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
+  const rideState = useTowStore((s) => s.rideState);
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
-      <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
-          </div>
+    <div className="relative h-screen w-full overflow-hidden bg-background">
+      {/* Background Map */}
+      <MapArea />
+      {/* Floating Header Actions */}
+      <div className="absolute top-4 left-4 right-4 md:left-auto md:right-8 z-20 flex items-center justify-between md:justify-end gap-3">
+        <div className="md:hidden flex gap-2">
+           <Button variant="ghost" size="icon" className="bg-white/80 dark:bg-asphalt/80 backdrop-blur-md rounded-full shadow-lg">
+             <Menu className="h-5 w-5" />
+           </Button>
         </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
-          </p>
+        <div className="flex items-center gap-3">
+          <Link to="/driver">
+            <Button variant="ghost" className="hidden md:flex bg-white/80 dark:bg-asphalt/80 backdrop-blur-md rounded-full px-4 font-bold shadow-lg">
+              Switch to Driver
+            </Button>
+          </Link>
+          <Button variant="ghost" size="icon" className="bg-white/80 dark:bg-asphalt/80 backdrop-blur-md rounded-full shadow-lg">
+            <Bell className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="bg-white/80 dark:bg-asphalt/80 backdrop-blur-md rounded-full shadow-lg">
+            <User className="h-5 w-5" />
+          </Button>
+          <ThemeToggle className="relative top-0 right-0 h-10 w-10 bg-white/80 dark:bg-asphalt/80 backdrop-blur-md rounded-full shadow-lg" />
         </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
-          </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
-              </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
-              </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
-              </Button>
-            </div>
-          </>
-        )}
       </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
-      </footer>
-
-      <Toaster richColors closeButton />
+      {/* Overlay UI based on State */}
+      <AnimatePresence mode="wait">
+        {(rideState === 'idle' || rideState === 'selecting_destination') && (
+          <BookingPanel key="booking" />
+        )}
+        {rideState === 'searching' && (
+          <SearchingState key="searching" />
+        )}
+        {(rideState === 'accepted' || rideState === 'arriving') && (
+          <ActiveRidePanel key="active" />
+        )}
+      </AnimatePresence>
+      {/* Brand Watermark */}
+      <div className="absolute top-6 left-1/2 -translate-x-1/2 md:left-10 md:translate-x-0 z-10">
+        <h1 className="text-2xl font-black italic tracking-tighter text-asphalt dark:text-white flex items-center gap-1">
+          TOW<span className="text-tow">GHAN</span>
+        </h1>
+      </div>
     </div>
-  )
+  );
 }
