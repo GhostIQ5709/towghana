@@ -3,18 +3,30 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
 }
-export type TowStatus = 
-  | 'searching' 
-  | 'accepted' 
-  | 'en_route' 
-  | 'arrived' 
-  | 'towing' 
-  | 'completed' 
+export type TowStatus =
+  | 'searching'
+  | 'accepted'
+  | 'en_route'
+  | 'arrived'
+  | 'towing'
+  | 'completed'
   | 'cancelled';
+export type RideUIState = 
+  | 'idle' 
+  | 'selecting_destination' 
+  | 'searching' 
+  | 'active' 
+  | 'completed';
 export interface Location {
   lat: number;
   lng: number;
   address: string;
+}
+export interface VehicleOption {
+  id: string;
+  name: string;
+  price: number;
+  icon: string;
 }
 export interface User {
   id: string;

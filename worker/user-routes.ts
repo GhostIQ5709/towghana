@@ -16,13 +16,12 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     });
     return ok(c, request);
   });
-  // LIST REQUESTS (for drivers)
+  // LIST REQUESTS
   app.get('/api/requests', async (c) => {
-    const list = await TowRequestEntity.list(c.env, null, 50);
-    // Filter for active ones in a real app, here we return all for demo
+    const list = await TowRequestEntity.list(c.env, null, 100);
     return ok(c, list);
   });
-  // GET SPECIFIC REQUEST (for polling)
+  // GET SPECIFIC REQUEST
   app.get('/api/requests/:id', async (c) => {
     const entity = new TowRequestEntity(c.env, c.req.param('id'));
     if (!await entity.exists()) return notFound(c);
@@ -43,6 +42,23 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     const entity = new TowRequestEntity(c.env, c.req.param('id'));
     if (!await entity.exists()) return notFound(c);
     const updated = await entity.updateStatus(status);
+    return ok(c, updated);
+  });
+  // UPDATE LOCATION (Real-time tracking)
+  app.post('/api/requests/:id/location', async (c) => {
+    const { lat, lng } = await c.req.json() as { lat: number, lng: number };
+    const entity = new TowRequestEntity(c.env, c.req.param('id'));
+    if (!await entity.exists()) return notFound(c);
+    const updated = await entity.mutate(s => {
+      if (!s.driver) return s;
+      return {
+        ...s,
+        driver: {
+          ...s.driver,
+          location: [lat, lng]
+        }
+      };
+    });
     return ok(c, updated);
   });
 }
